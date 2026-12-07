@@ -14,13 +14,13 @@ export default function Toast({ message, type = "success", onClose }: ToastProps
   }, [onClose]);
 
   const colors: Record<string, string> = {
-    success: "#22c55e",
-    error: "#ef4444",
-    info: "#f97316",
+    success: "#15803d",
+    error: "#b91c1c",
+    info: "#2563eb",
   };
 
   return (
-    <div style={{
+    <div role={type === "error" ? "alert" : "status"} style={{
       position: "fixed", bottom: "2rem", right: "2rem",
       background: colors[type], color: "#fff",
       padding: "0.8rem 1.4rem", borderRadius: 14,

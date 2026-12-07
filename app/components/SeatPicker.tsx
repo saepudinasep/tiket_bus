@@ -35,25 +35,25 @@ export default function SeatPicker({ schedule, pax, selectedSeats, onSeatsChange
   const total = schedule.price * selectedSeats.length;
 
   if (loading) return (
-    <div style={{ textAlign: "center", padding: "3rem", color: "var(--muted)" }}>⏳ Memuat kursi...</div>
+    <div style={{ textAlign: "center", padding: "3rem", color: "var(--muted-foreground)" }}>⏳ Memuat kursi...</div>
   );
 
   const totalSeats = seatData?.total || 0;
   const rows = Math.ceil(totalSeats / 4);
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: "1.5rem", alignItems: "start" }}>
+    <div className="seat-picker">
       {/* Bus layout */}
-      <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 20, padding: "1.5rem" }}>
+      <div className="seat-picker-card" style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 20 }}>
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "0.8rem" }}>
           <div>
             <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>{schedule.operator_name} — {schedule.bus_class}</div>
-            <div style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: 2 }}>{schedule.from_city} → {schedule.to_city} · {schedule.departure_time}</div>
+            <div style={{ fontSize: "0.82rem", color: "var(--muted-foreground)", marginTop: 2 }}>{schedule.from_city} → {schedule.to_city} · {schedule.departure_time}</div>
           </div>
-          <div style={{ display: "flex", gap: "1rem", fontSize: "0.75rem", color: "var(--muted)" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem 1rem", fontSize: "0.75rem", color: "var(--muted-foreground)" }}>
             {([
-              { bg: "rgba(255,255,255,0.05)", bd: "var(--border)",       label: "Tersedia" },
+              { bg: "rgba(15,23,42,0.05)", bd: "var(--border)",       label: "Tersedia" },
               { bg: "var(--orange)",          bd: "var(--orange)",        label: "Dipilih"  },
               { bg: "var(--navy3)",           bd: "transparent",          label: "Terisi"   },
             ] as const).map(({ bg, bd, label }) => (
@@ -66,12 +66,12 @@ export default function SeatPicker({ schedule, pax, selectedSeats, onSeatsChange
         </div>
 
         {/* Bus body */}
-        <div style={{ background: "var(--navy2)", borderRadius: 20, padding: "1.5rem", border: "2px solid var(--border)" }}>
-          <div style={{ textAlign: "center", marginBottom: "1.2rem", paddingBottom: "1rem", borderBottom: "1px dashed var(--border)", fontSize: "0.75rem", color: "var(--muted)" }}>
+        <div className="seat-picker-layout" style={{ background: "var(--navy2)", borderRadius: 20, border: "2px solid var(--border)" }}>
+          <div style={{ textAlign: "center", marginBottom: "1.2rem", paddingBottom: "1rem", borderBottom: "1px dashed var(--border)", fontSize: "0.75rem", color: "var(--muted-foreground)" }}>
             🚦 Bagian Depan (Sopir)
           </div>
           {/* FIX: key prop di setiap row */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 30px 1fr", gap: "0.4rem 0", alignItems: "center" }}>
+          <div className="seat-picker-grid" style={{ display: "grid", gridTemplateColumns: "1fr 30px 1fr", gap: "0.4rem 0", alignItems: "center" }}>
             {Array.from({ length: rows }, (_, r) => {
               const leftSeats  = [r*4+1, r*4+2].filter(s => s <= totalSeats);
               const rightSeats = [r*4+3, r*4+4].filter(s => s <= totalSeats);
@@ -93,7 +93,7 @@ export default function SeatPicker({ schedule, pax, selectedSeats, onSeatsChange
       </div>
 
       {/* Summary */}
-      <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 20, padding: "1.5rem", position: "sticky", top: 80 }}>
+      <div className="seat-picker-card seat-picker-summary" style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 20 }}>
         <div style={{ fontWeight: 800, fontSize: "1rem", marginBottom: "1.2rem" }}>📋 Ringkasan</div>
         {([
           ["Bus",          `${schedule.operator_name} (${schedule.bus_class})`],
@@ -103,7 +103,7 @@ export default function SeatPicker({ schedule, pax, selectedSeats, onSeatsChange
           ["Kursi Dipilih", selectedSeats.length ? `Kursi ${selectedSeats.join(", ")} (${selectedSeats.length})` : "Belum dipilih"],
         ] as [string, string][]).map(([k, v]) => (
           <div key={k} style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.8rem", fontSize: "0.87rem" }}>
-            <span style={{ color: "var(--muted)" }}>{k}</span>
+            <span style={{ color: "var(--muted-foreground)" }}>{k}</span>
             <span style={{ fontWeight: 600, textAlign: "right", maxWidth: "55%" }}>{v}</span>
           </div>
         ))}
@@ -112,7 +112,7 @@ export default function SeatPicker({ schedule, pax, selectedSeats, onSeatsChange
           <span>Total</span>
           <span style={{ color: "var(--orange)", fontSize: "1.3rem" }}>{fmt(total)}</span>
         </div>
-        <div style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "var(--muted)", textAlign: "right" }}>
+        <div style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "var(--muted-foreground)", textAlign: "right" }}>
           {selectedSeats.length < pax
             ? `Pilih ${pax - selectedSeats.length} kursi lagi`
             : "✅ Kursi sudah dipilih semua"}
@@ -124,16 +124,20 @@ export default function SeatPicker({ schedule, pax, selectedSeats, onSeatsChange
 
 // ---- Sub-komponen tombol kursi ----
 function SeatBtn({ num, taken, selected, onClick }: { num: number; taken: boolean; selected: boolean; onClick: () => void }) {
-  const bg     = selected ? "var(--orange)" : taken ? "var(--navy3)"              : "rgba(255,255,255,0.05)";
+  const bg     = selected ? "var(--orange)" : taken ? "var(--navy3)"              : "rgba(15,23,42,0.05)";
   const border = selected ? "var(--orange)" : taken ? "transparent"               : "var(--border)";
-  const color  = selected ? "#fff"          : taken ? "var(--muted2)"             : "var(--muted)";
+  const color  = selected ? "#fff"          : taken ? "var(--muted2)"             : "var(--muted-foreground)";
 
   return (
     <button
+      type="button"
+      className="seat-picker-seat"
+      aria-label={`Kursi ${num}`}
+      aria-pressed={selected}
       onClick={onClick}
       disabled={taken}
-      style={{ height: 38, borderRadius: 8, border: `1px solid ${border}`, background: bg, color, fontSize: "0.75rem", fontWeight: 700, cursor: taken ? "not-allowed" : "pointer", transition: "all 0.15s", opacity: taken ? 0.4 : 1, width: "100%" }}
-      onMouseEnter={e => { if (!taken && !selected) { e.currentTarget.style.background = "rgba(249,115,22,0.2)"; e.currentTarget.style.borderColor = "rgba(249,115,22,0.5)"; e.currentTarget.style.color = "var(--orange)"; } }}
+      style={{ borderRadius: 8, border: `1px solid ${border}`, background: bg, color, fontSize: "0.75rem", fontWeight: 700, cursor: taken ? "not-allowed" : "pointer", transition: "all 0.15s", opacity: taken ? 0.4 : 1, width: "100%" }}
+      onMouseEnter={e => { if (!taken && !selected) { e.currentTarget.style.background = "rgba(37,99,235,0.2)"; e.currentTarget.style.borderColor = "rgba(37,99,235,0.5)"; e.currentTarget.style.color = "var(--orange)"; } }}
       onMouseLeave={e => { if (!taken && !selected) { e.currentTarget.style.background = bg; e.currentTarget.style.borderColor = border; e.currentTarget.style.color = color; } }}
     >
       {num}

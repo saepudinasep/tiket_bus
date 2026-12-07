@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import StepIndicator from './components/StepIndicator';
 import SearchForm from './components/SearchForm';
@@ -8,23 +8,24 @@ import SeatPicker from './components/SeatPicker';
 import PassengerForm from './components/PassengerForm';
 import ConfirmationPage from './components/ConfirmationPage';
 import CheckBooking from './components/CheckBooking';
-import Toast from './components/ui/Toast';
+import { useNotifications } from './components/ui/Notifications';
 import { Schedule } from '@/types';
 
 type ConfirmData = {
-  schedule: Record<string, string>;
+  schedule: Schedule;
   passengers: { full_name: string; gender: string; nik: string; seat_number: number }[];
   total_price: number;
   discount_amount: number;
+  expires_at: string;
 };
 
 type BusWithSeats = Schedule & { available_seats: number };
 type SearchMeta = { from: string; to: string; date: string; pax: number };
-type ToastData = { message: string; type: 'success' | 'error' | 'info' } | null;
 type ActivePage = 'booking' | 'check';
 
 export default function Home() {
   const [activePage, setActivePage] = useState<ActivePage>('booking');
+  const [returnBookingCode, setReturnBookingCode] = useState('');
   const [step, setStep] = useState(1);
   const [buses, setBuses] = useState<BusWithSeats[]>([]);
   const [searchMeta, setMeta] = useState<SearchMeta>({ from: '', to: '', date: '', pax: 1 });
@@ -33,10 +34,18 @@ export default function Home() {
   const [bookingResult, setResult] = useState<ConfirmData | null>(null);
   const [bookingCode, setCode] = useState('');
   const [bookingLoading, setBookingLoading] = useState(false);
-  const [toast, setToast] = useState<ToastData>(null);
+  const [bookingWarning, setBookingWarning] = useState('');
+  const { notify: showToast } = useNotifications();
 
-  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') =>
-    setToast({ message, type });
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('booking_code');
+    if (code && /^BG-[A-Z0-9]+$/i.test(code)) {
+      // Payment redirects return to the booking lookup after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setReturnBookingCode(code.toUpperCase());
+      setActivePage('check');
+    }
+  }, []);
 
   const handleNavigate = (page: ActivePage) => {
     setActivePage(page);
@@ -49,6 +58,7 @@ export default function Home() {
         setSeats([]);
         setResult(null);
         setCode('');
+        setBookingWarning('');
       }
     }
   };
@@ -59,7 +69,7 @@ export default function Home() {
     setStep(1);
     if (data.length === 0) showToast('Tidak ada bus ditemukan. Coba ubah filter.', 'info');
     else showToast(`Ditemukan ${data.length} bus tersedia!`);
-  }, []);
+  }, [showToast]);
 
   const handleSelectBus = (bus: BusWithSeats) => {
     setBus(bus);
@@ -72,6 +82,7 @@ export default function Home() {
     contact: { name: string; phone: string; email: string },
     passengers: { full_name: string; gender: string; nik: string; seat_number: number }[],
     promoCode: string,
+    expectedDiscount?: number,
   ) => {
     if (!selectedBus) return;
     setBookingLoading(true);
@@ -84,24 +95,28 @@ export default function Home() {
           passengers,
           contact,
           promo_code: promoCode || null,
+          expected_discount_amount: expectedDiscount,
         }),
       });
       const json = await res.json();
-      if (json.success) {
+      if (res.ok && json.success) {
         setCode(json.data.booking_code);
         setResult({
           ...json.data,
-          schedule: selectedBus as unknown as Record<string, string>,
+          schedule: selectedBus,
           passengers: passengers.map((p) => ({ ...p })),
         });
         setStep(4);
-        showToast('Pemesanan berhasil! Selamat menikmati perjalanan 🚌');
+        showToast('Pemesanan berhasil dibuat. Simpan kode booking Anda.', 'success');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
+        if (json.outcome_unknown) setBookingWarning(json.message);
         showToast(json.message || 'Gagal membuat pemesanan', 'error');
       }
     } catch {
-      showToast('Terjadi kesalahan. Coba lagi.', 'error');
+      const message = 'Status pemesanan belum dapat dipastikan. Hubungi petugas untuk memeriksa sebelum memesan ulang.';
+      setBookingWarning(message);
+      showToast(message, 'error');
     } finally {
       setBookingLoading(false);
     }
@@ -114,17 +129,18 @@ export default function Home() {
     setSeats([]);
     setResult(null);
     setCode('');
+    setBookingWarning('');
   };
 
   const backBtn = (label: string, onClick: () => void) => (
     <button
       onClick={onClick}
       style={{
-        background: 'rgba(255,255,255,0.07)',
+        background: 'rgba(15,23,42,0.07)',
         border: '1px solid var(--border)',
         borderRadius: 10,
         padding: '0.5rem 1rem',
-        color: 'var(--muted)',
+        color: 'var(--muted-foreground)',
         fontFamily: 'inherit',
         fontSize: '0.82rem',
         fontWeight: 600,
@@ -146,9 +162,9 @@ export default function Home() {
       {/* Step indicator hanya tampil di halaman booking */}
       {activePage === 'booking' && <StepIndicator current={step} />}
 
-      <main style={{ maxWidth: 900, margin: '0 auto', padding: '2rem' }}>
+      <main className="customer-main" style={{ maxWidth: 900, margin: '0 auto', padding: '2rem' }}>
         {/* ====== HALAMAN CEK BOOKING ====== */}
-        {activePage === 'check' && <CheckBooking />}
+        {activePage === 'check' && <CheckBooking initialCode={returnBookingCode} />}
 
         {/* ====== HALAMAN BOOKING ====== */}
         {activePage === 'booking' && (
@@ -157,12 +173,15 @@ export default function Home() {
             {step <= 1 && (
               <div>
                 <div style={{ textAlign: 'center', padding: '2rem 0 2rem' }}>
+                  <div style={{ display: 'inline-block', padding: '0.4rem 0.9rem', marginBottom: '1rem', borderRadius: 999, background: 'var(--accent)', color: 'var(--accent-foreground)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.03em' }}>
+                    PERJALANAN LEBIH MUDAH
+                  </div>
                   <h1
                     style={{
                       fontFamily: "'Playfair Display', serif",
                       fontSize: 'clamp(2rem,5vw,2.8rem)',
                       fontWeight: 700,
-                      background: 'linear-gradient(135deg,#fff,var(--orange2))',
+                      background: 'linear-gradient(135deg,#14223b,var(--orange2))',
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
                       backgroundClip: 'text',
@@ -171,7 +190,7 @@ export default function Home() {
                   >
                     Perjalanan Nyaman Dimulai di Sini
                   </h1>
-                  <p style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>
+                  <p style={{ color: 'var(--muted-foreground)', fontSize: '0.95rem' }}>
                     Pesan tiket bus antar kota dengan mudah, cepat, dan aman
                   </p>
                 </div>
@@ -192,8 +211,8 @@ export default function Home() {
                       <span style={{ fontWeight: 700, fontSize: '1.05rem' }}>Hasil Pencarian</span>
                       <span
                         style={{
-                          background: 'rgba(249,115,22,0.12)',
-                          border: '1px solid rgba(249,115,22,0.25)',
+                          background: 'rgba(37,99,235,0.12)',
+                          border: '1px solid rgba(37,99,235,0.25)',
                           color: 'var(--orange)',
                           borderRadius: 100,
                           padding: '0.2rem 0.7rem',
@@ -203,7 +222,7 @@ export default function Home() {
                       >
                         {buses.length} Bus
                       </span>
-                      <span style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
+                      <span style={{ color: 'var(--muted-foreground)', fontSize: '0.82rem' }}>
                         · {searchMeta.from} → {searchMeta.to} · {searchMeta.pax} penumpang
                       </span>
                     </div>
@@ -225,6 +244,7 @@ export default function Home() {
                 />
                 <div style={{ marginTop: '1rem', textAlign: 'right' }}>
                   <button
+                    className="seat-picker-continue"
                     onClick={() => {
                       setStep(3);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -254,6 +274,11 @@ export default function Home() {
             {step === 3 && selectedBus && (
               <div>
                 {backBtn('Kembali Pilih Kursi', () => setStep(2))}
+                {bookingWarning && (
+                  <div role="alert" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 12, padding: '1rem', marginBottom: '1rem', color: '#b91c1c', lineHeight: 1.5 }}>
+                    {bookingWarning}
+                  </div>
+                )}
                 <PassengerForm
                   schedule={selectedBus}
                   seats={selectedSeats}
@@ -272,14 +297,13 @@ export default function Home() {
         )}
       </main>
 
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       <footer
         style={{
           borderTop: '1px solid var(--border)',
           textAlign: 'center',
           padding: '2rem',
-          color: 'var(--muted)',
+          color: 'var(--muted-foreground)',
           fontSize: '0.82rem',
           marginTop: '4rem',
         }}
