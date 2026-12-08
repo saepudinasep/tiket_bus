@@ -162,7 +162,7 @@ export default function Home() {
       {/* Step indicator hanya tampil di halaman booking */}
       {activePage === 'booking' && <StepIndicator current={step} />}
 
-      <main className="customer-main" style={{ maxWidth: 900, margin: '0 auto', padding: '2rem' }}>
+      <main className="customer-main" style={{ maxWidth: 900, margin: '0 auto', padding: '0.5rem 2rem' }}>
         {/* ====== HALAMAN CEK BOOKING ====== */}
         {activePage === 'check' && <CheckBooking initialCode={returnBookingCode} />}
 
@@ -172,8 +172,8 @@ export default function Home() {
             {/* STEP 1: Cari + List Bus */}
             {step <= 1 && (
               <div>
-                <div style={{ textAlign: 'center', padding: '2rem 0 2rem' }}>
-                  <div style={{ display: 'inline-block', padding: '0.4rem 0.9rem', marginBottom: '1rem', borderRadius: 999, background: 'var(--accent)', color: 'var(--accent-foreground)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.03em' }}>
+                <div style={{ textAlign: 'center', padding: '0.5rem 0' }}>
+                  <div style={{ display: 'inline-block', padding: '0.4rem 0.9rem', marginBottom: '0.5rem', borderRadius: 999, background: 'var(--accent)', color: 'var(--accent-foreground)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.03em' }}>
                     PERJALANAN LEBIH MUDAH
                   </div>
                   <h1
@@ -302,10 +302,10 @@ export default function Home() {
         style={{
           borderTop: '1px solid var(--border)',
           textAlign: 'center',
-          padding: '2rem',
+          padding: '0.75rem',
           color: 'var(--muted-foreground)',
           fontSize: '0.82rem',
-          marginTop: '4rem',
+          marginTop: '0.25rem',
         }}
       >
         © 2026 WarBus · Pemesanan Tiket Bus Online · Powered by{' '}

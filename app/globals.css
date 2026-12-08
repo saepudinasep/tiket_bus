@@ -103,7 +103,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .step-list {
   max-width: 900px;
   margin: 0 auto;
-  padding: 1rem 0;
+  padding: 0.75rem 0;
   display: flex;
   align-items: center;
   list-style: none;

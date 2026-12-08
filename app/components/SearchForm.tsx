@@ -185,7 +185,7 @@ export default function SearchForm({ onResults }: Props) {
     (e.target.style.borderColor = "var(--border)");
 
   return (
-    <div className="search-card" style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 20, padding: "2rem" }}>
+    <div className="search-card" style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 20, padding: "1.5rem 2rem" }}>
       {promo && !promoError && <div style={{ background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.2)", borderRadius: 14, padding: "0.9rem 1.2rem", display: "flex", gap: "0.8rem", alignItems: "center", marginBottom: "1.5rem" }}>
         <span style={{ fontSize: "1.5rem" }}>🎉</span>
         <div>

@@ -6,11 +6,45 @@
 
 WarBus (1.0.0) adalah aplikasi pemesanan tiket bus antarkota yang menghubungkan pelanggan dengan admin dan petugas dalam satu alur. Aplikasi ini dibuat untuk memudahkan pencarian jadwal dan pemilihan kursi sekaligus membantu petugas mengelola pemesanan dan mencatat pembayaran secara manual.
 
-## Demo dan preview
+## Preview
 
-![Preview halaman pencarian tiket WarBus (1.0.0)](public/preview-home.png)
+### Desktop
 
-_Halaman pencarian tiket; preview menggunakan data contoh._
+![Preview desktop halaman pencarian tiket WarBus](public/preview-desktop.png)
+
+<details>
+<summary>Lihat tampilan panel admin</summary>
+
+<p>
+  <img src="public/preview-desktop-2.png" alt="Daftar jadwal bus di panel admin" width="49%">
+  <img src="public/preview-desktop-4.png" alt="Daftar armada bus di panel admin" width="49%">
+</p>
+<p>
+  <img src="public/preview-desktop-3.png" alt="Formulir pengubahan armada bus" width="49%">
+  <img src="public/preview-desktop-5.png" alt="Pengelolaan kode promo di panel admin" width="49%">
+</p>
+</details>
+
+### Mobile
+
+<img src="public/preview-mobile-1.png" alt="Pencarian tiket pada tampilan mobile" width="220">
+
+<details>
+<summary>Lihat alur pemesanan mobile</summary>
+
+<p>
+  <img src="public/preview-mobile-2.png" alt="Hasil pencarian bus" width="30%">
+  <img src="public/preview-mobile-3.png" alt="Pemilihan kursi" width="30%">
+  <img src="public/preview-mobile-4.png" alt="Ringkasan kursi yang dipilih" width="30%">
+</p>
+<p>
+  <img src="public/preview-mobile-5.png" alt="Formulir kontak pemesan" width="30%">
+  <img src="public/preview-mobile-6.png" alt="Formulir data penumpang" width="30%">
+  <img src="public/preview-mobile-7.png" alt="Ringkasan pemesanan dan promo" width="30%">
+</p>
+</details>
+
+_Cuplikan tampilan pelanggan dan panel admin pada desktop dan mobile._
 
 Demo lokal tersedia di [http://localhost:3000](http://localhost:3000) setelah aplikasi dijalankan. URL live demo belum dicantumkan.
 
